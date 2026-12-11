@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cek instalasi</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1A2340">
+<style>body{font:600 15px system-ui,sans-serif;margin:0;padding:20px;background:#F5F7FB;color:#1A2340}h1{font-size:20px}
+.r{padding:10px 12px;margin:8px 0;border-radius:12px;background:#fff;border:1px solid #E7EBF3;word-break:break-word}.ok{border-left:6px solid #1E8E5A}.no{border-left:6px solid #D14B4B}.w{border-left:6px solid #E5A100}
+button{width:100%;padding:16px;border:0;border-radius:14px;background:#1A2340;color:#fff;font:700 16px system-ui;margin-top:12px}button[hidden]{display:none}small{font-weight:500;color:#6B7690}</style></head><body>
+<h1>Cek instalasi Dompet Berdua</h1><div id="o"></div><button id="b" hidden>Instal aplikasi sekarang</button>
+<script>
+const o=document.getElementById('o');let dp=null;
+const add=(c,t)=>{const d=document.createElement('div');d.className='r '+c;d.innerHTML=t;o.appendChild(d)};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;add('ok','✅ Chrome menyatakan aplikasi <b>BISA diinstal</b>.');const b=document.getElementById('b');b.hidden=false;b.onclick=()=>dp.prompt()});
+window.addEventListener('appinstalled',()=>add('ok','✅ Aplikasi berhasil diinstal.'));
+(async()=>{
+ add(location.protocol==='https:'||location.hostname==='localhost'?'ok':'no','Alamat: '+location.href+' ('+location.protocol+')');
+ if(matchMedia('(display-mode: standalone)').matches)add('ok','Halaman ini sudah dibuka sebagai aplikasi terinstal.');
+ try{const r=await fetch('manifest.webmanifest',{cache:'no-store'});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+  add(r.ok&&j?'ok':'no','Manifest: HTTP '+r.status+', tipe <small>'+(r.headers.get('content-type')||'?')+'</small>, JSON '+(j?'valid':'<b>TIDAK valid</b> (awal isi: '+t.slice(0,40).replace(/</g,'&lt;')+')'));
+  if(j){add(j.name&&j.start_url&&j.display==='standalone'?'ok':'no','Nama: '+j.name+' | display: '+j.display+' | start_url: '+j.start_url);
+   for(const ic of (j.icons||[])){await new Promise(res=>{const im=new Image();im.onload=()=>{add(im.naturalWidth+'x'+im.naturalHeight===ic.sizes?'ok':'w','Ikon '+ic.src+' ('+ic.purpose+'): ukuran asli '+im.naturalWidth+'x'+im.naturalHeight+', tertulis '+ic.sizes);res()};im.onerror=()=>{add('no','Ikon <b>'+ic.src+'</b> tidak bisa dimuat');res()};im.src=ic.src})}}
+ }catch(e){add('no','Manifest tidak bisa diambil: '+e.message)}
+ if(!('serviceWorker' in navigator))add('no','Browser tidak mendukung service worker');
+ else{try{const rg=await navigator.serviceWorker.register('sw.js');add('ok','Service worker terdaftar (scope '+rg.scope+')')}catch(e){add('no','Service worker gagal: '+e.message)}}
+ setTimeout(()=>{if(!dp)add('w','Chrome <b>belum</b> menandai aplikasi ini bisa diinstal. Muat ulang halaman ini sekali, tunggu 10 detik, lalu cek lagi. Kalau tetap begini, kirim screenshot halaman ini.')},6000);
+})();
+</script></body></html>
